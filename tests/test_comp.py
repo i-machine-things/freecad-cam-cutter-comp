@@ -159,15 +159,44 @@ def main():
     on = [i for i, c in enumerate(commands) if c.Annotations.get(model.MARK) == "left"]
     off = [i for i, c in enumerate(commands) if c.Annotations.get(model.MARK) == "off"]
     i = on[0]
-    over, plunge, leg = commands[i - 2], commands[i - 1], commands[i]
-    leg_len = math.hypot(leg.Parameters["X"] - over.Parameters["X"], leg.Parameters["Y"] - over.Parameters["Y"])
+    leg = commands[i]
+
+    def travels(k):
+        """The rapids that travel in X or Y between the cut (or the start) and the plunge of the
+        leg at k, as (command, where it ends)."""
+        pos, found = (None, None), []
+        for c in commands[: k - 1]:
+            if c.Name not in ("G0", "G00", "G1", "G01", "G2", "G02", "G3", "G03"):
+                continue
+            end = (c.Parameters.get("X", pos[0]), c.Parameters.get("Y", pos[1]))
+            if c.Name in ("G0", "G00"):
+                if end != pos:
+                    found.append((c, end))
+            else:
+                found = []
+            pos = end
+        return found
+
+    def straight_over(k):
+        """One rapid travels over the plunge, to the leg's start, one leg (2.5 mm, the tool's
+        radius) back from the lead-in: no move over to the lead-in's start first."""
+        found = travels(k)
+        if len(found) != 1:
+            return False
+        p0, plunge = found[0][1], commands[k - 1].Parameters
+        return (
+            abs(math.hypot(commands[k].Parameters["X"] - p0[0], commands[k].Parameters["Y"] - p0[1]) - 2.5) < 1e-6
+            and abs(plunge.get("X", p0[0]) - p0[0]) < 1e-9 and abs(plunge.get("Y", p0[1]) - p0[1]) < 1e-9
+        )
+
     check(
-        "the tool moves over to the leg's start above the part, plunges there, then the leg (2.5 mm, the tool's radius) runs to the lead-in",
-        over.Name in ("G0", "G00") and "X" in over.Parameters and "Z" not in over.Parameters
-        and set(plunge.Parameters) <= {"Z", "F"} and "Z" in plunge.Parameters
-        and abs(leg_len - 2.5) < 1e-6,
-        "%s / %s / %s / leg %.3f" % (over.toGCode(), plunge.toGCode(), leg.toGCode(), leg_len),
+        "each pass: one rapid travels over, straight to the leg's start (none to the lead-in's "
+        "start first); the plunge is there, then the leg (2.5 mm) runs to the lead-in",
+        all(straight_over(k) for k in on),
+        [[c.toGCode() for c, _ in travels(k)] + [commands[k - 1].toGCode()] for k in on],
     )
+    over = travels(i)[-1][0]
+    leg_len = 2.5
     t_leg = ((leg.Parameters["X"] - over.Parameters["X"]) / leg_len, (leg.Parameters["Y"] - over.Parameters["Y"]) / leg_len)
     arc = commands[i + 1]
     centre = (leg.Parameters["X"] + arc.Parameters.get("I", 0), leg.Parameters["Y"] + arc.Parameters.get("J", 0))
@@ -181,8 +210,17 @@ def main():
     )
     # the cut itself is FreeCAD's, untouched
     cut = [c.toGCode() for c in commands if not c.Annotations.get(model.MARK)]
-    kept = [line for line in plain if line in cut]
-    check("every move of FreeCAD's own toolpath is kept", len(kept) >= len(plain) - 4, "%d of %d" % (len(kept), len(plain)))
+    # the plunges between passes (FreeCAD marks them linking) go down where the legs start
+    feeds = [
+        line for line in plain
+        if re.match(r"G0?[123]\b", line) and re.search(r"\b[XY]-?\d", line) and "linking" not in line
+    ]
+    kept = [line for line in feeds if line in cut]
+    check(
+        "every cutting move of FreeCAD's own toolpath, the leads included, is kept as it is",
+        feeds and kept == feeds,
+        "%d of %d, changed: %s" % (len(kept), len(feeds), [line for line in feeds if line not in cut][:4]),
+    )
 
     g = post(job)
     open(os.path.join(OUT, "comp-left.ngc"), "w").write(g)

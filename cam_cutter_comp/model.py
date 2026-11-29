@@ -182,6 +182,21 @@ def _sections(moves):
     return runs
 
 
+def _approach(moves, plunge):
+    """The rapids that bring the tool over the plunge (index into moves) and down to it, from
+    the one that travels there in X and Y: those that name an X or Y, all of them ending over
+    the plunge. Empty when no rapid travels there (a feed comes first, say)."""
+    found = []
+    k = plunge - 1
+    while k >= 0 and moves[k]["name"] in RAPID:
+        if "X" in moves[k]["params"] or "Y" in moves[k]["params"]:
+            found.append(k)
+        if _kind(moves[k]) in ("rapid", "first"):
+            return found
+        k -= 1
+    return []
+
+
 def _where(point):
     return "X%.3f Y%.3f Z%.3f" % point
 
@@ -259,20 +274,27 @@ def compensate(path, side, register, leg, op_side=None, op_direction=None):
                 feed = {"F": moves[k]["params"]["F"]}
                 break
 
-        # above the cut: over to where the leg starts, then the plunge there
+        # above the cut: the plunge goes in where the leg starts. The rapid that brought the
+        # tool over the lead-in's start goes to the leg's start instead, and the rapids down
+        # from it with it, so there is no extra move over; without one, a move over is added
         plunge = before
         up = plunge["start"]
-        rapid_over = Path.Command("G0", {"X": p0[0], "Y": p0[1]})
+        if up[2] is None:
+            raise Refusal("The toolpath starts with its plunge: there is no height to move over at.")
         on = Path.Command("G1", dict({"X": start[0], "Y": start[1]}, **feed))
         on.Annotations = {MARK: side, MARK_D: str(register)}
         params = dict(plunge["params"])
         if "X" in params or "Y" in params:
             params["X"], params["Y"] = p0
         replace[plunge["index"]] = Path.Command(plunge["name"], params)
-        inserts.setdefault(plunge["index"], ([], []))[0].append(rapid_over)
+        approach = _approach(moves, run[0] - 1)
+        for k in approach:
+            params = dict(moves[k]["params"])
+            params["X"], params["Y"] = p0
+            replace[moves[k]["index"]] = Path.Command(moves[k]["name"], params)
+        if not approach:
+            inserts.setdefault(plunge["index"], ([], []))[0].append(Path.Command("G0", {"X": p0[0], "Y": p0[1]}))
         inserts.setdefault(plunge["index"], ([], []))[1].append(on)
-        if up[2] is None:
-            raise Refusal("The toolpath starts with its plunge: there is no height to move over at.")
 
         off = Path.Command("G1", dict({"X": p1[0], "Y": p1[1]}, **feed))
         off.Annotations = {MARK: "off"}
