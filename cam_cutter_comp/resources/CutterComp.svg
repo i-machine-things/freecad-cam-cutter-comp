@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>CAM Cutter Comp</title>
+  <!-- the part -->
+  <rect x="14" y="18" width="36" height="32" rx="2" fill="#c7ccd1" stroke="#5c6670" stroke-width="2"/>
+  <!-- the toolpath, one cutter radius outside the part, clockwise, with its straight leg in -->
+  <path d="M4 6 L14 14 L50 14 Q54 14 54 18 L54 50 Q54 54 50 54 L14 54 Q10 54 10 50 L10 18 Q10 14 14 14"
+        fill="none" stroke="#2f7ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the cutter on the path: outside a clockwise cut it is on the left of its travel (G41) -->
+  <circle cx="32" cy="54" r="5.5" fill="#f2a93b" stroke="#8a5a12" stroke-width="1.5"/>
+  <!-- the travel direction -->
+  <path d="M24 49.5 L18 54 L24 58.5" fill="none" stroke="#2f7ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- G41 -->
+  <text x="32" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#2b3036">G41</text>
+</svg>

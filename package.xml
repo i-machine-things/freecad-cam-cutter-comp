@@ -7,6 +7,7 @@
   <freecadmin>26.3.0</freecadmin>
   <maintainer email="allann2020@gmail.com">Allan Noble</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
+  <icon>cam_cutter_comp/resources/CutterComp.svg</icon>
   <url type="repository" branch="main">https://github.com/i-machine-things/freecad-cam-cutter-comp</url>
   <tag>CAM</tag>
   <tag>cutter compensation</tag>
