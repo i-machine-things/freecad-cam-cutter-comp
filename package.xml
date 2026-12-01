@@ -9,6 +9,8 @@
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <icon>cam_cutter_comp/resources/CutterComp.svg</icon>
   <url type="repository" branch="main">https://github.com/i-machine-things/freecad-cam-cutter-comp</url>
+  <tag>i-machine-things</tag>
+  <tag>toolpath</tag>
   <tag>CAM</tag>
   <tag>cutter compensation</tag>
   <tag>G41</tag>
