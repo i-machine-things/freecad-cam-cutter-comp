@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>CAM Cutter Comp</name>
+  <description>Cutter compensation (G41/G42) on the CAM workbench's Lead In/Out dressup: straight legs to turn it on and off, the toolpath kept at the tool's centre and the wear held in the control's offset register.</description>
+  <version>0.1.0</version>
+  <date>2026-11-29</date>
+  <freecadmin>26.3.0</freecadmin>
+  <maintainer email="allann2020@gmail.com">Allan Noble</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <icon>cam_cutter_comp/resources/CutterComp.svg</icon>
+  <url type="repository" branch="main">https://github.com/i-machine-things/freecad-cam-cutter-comp</url>
+  <tag>i-machine-things</tag>
+  <tag>toolpath</tag>
+  <tag>CAM</tag>
+  <tag>cutter compensation</tag>
+  <tag>G41</tag>
+  <tag>lead in</tag>
+  <content>
+    <other>
+      <name>CAM Cutter Comp</name>
+      <description>Cutter compensation on the Lead In/Out dressup</description>
+      <subdirectory>./</subdirectory>
+    </other>
+  </content>
+</package>
