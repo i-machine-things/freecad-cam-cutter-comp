@@ -61,8 +61,9 @@ FreeCAD keeps its toolpaths free of modal machine words (its CAM design records,
 ADR-007): the dressup only adds the legs and marks them, and the post writes G41/G42 D and
 G40 where the marks are, for a machine that declares it can. Without CAM Cutter Comp
 installed, the same document posts without compensation (the legs, until the dressup is
-recomputed, as plain moves): still at the tool's centre, so still the right size, with no wear
-correction.
+recomputed, as plain moves): still at the tool's centre, so the path keeps its nominal size,
+but the part comes out right only for a cutter at its nominal diameter; with no wear offset,
+nothing corrects for a worn or reground one.
 
 ## Limits
 

@@ -14,4 +14,6 @@ HOME=$H XDG_CONFIG_HOME=$H/.config XDG_DATA_HOME=$H/.local/share XDG_CACHE_HOME=
     timeout 300 xvfb-run -a -s "-screen 0 1600x1000x24" "$FC" "$REPO/tests/test_gui.py" >"$H/fc.log" 2>&1 || status=$?
 cat "$H/gui.log" 2>/dev/null || { echo "no log: FreeCAD did not run the test"; tail -20 "$H/fc.log"; }
 echo "screenshots: $H"
+# a run that stops early prints no summary: that is a failure too
 grep -q " 0 fail" "$H/gui.log" 2>/dev/null || exit 1
+exit "$status"

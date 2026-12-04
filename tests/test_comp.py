@@ -210,16 +210,21 @@ def main():
     )
     # the cut itself is FreeCAD's, untouched
     cut = [c.toGCode() for c in commands if not c.Annotations.get(model.MARK)]
+
     # the plunges between passes (FreeCAD marks them linking) go down where the legs start
-    feeds = [
-        line for line in plain
-        if re.match(r"G0?[123]\b", line) and re.search(r"\b[XY]-?\d", line) and "linking" not in line
-    ]
-    kept = [line for line in feeds if line in cut]
+    def cutting(lines):
+        return [
+            line for line in lines
+            if re.match(r"G0?[123]\b", line) and re.search(r"\b[XY]-?\d", line) and "linking" not in line
+        ]
+
+    feeds = cutting(plain)
+    kept = cutting(cut)
     check(
-        "every cutting move of FreeCAD's own toolpath, the leads included, is kept as it is",
+        "every cutting move of FreeCAD's own toolpath, the leads included, is kept as it is, in order",
         feeds and kept == feeds,
-        "%d of %d, changed: %s" % (len(kept), len(feeds), [line for line in feeds if line not in cut][:4]),
+        "%d kept of %d, first difference: %s"
+        % (len(kept), len(feeds), next(((a, b) for a, b in zip(feeds, kept) if a != b), None)),
     )
 
     g = post(job)
